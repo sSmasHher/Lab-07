@@ -26,7 +26,14 @@ bool parseTour(string line, Tour& tour) {
   string starsText, daysText, priceText;
   istringstream lineInput(line);
 
+  for (size_t charIndex = 0; charIndex < line.size(); ++charIndex) {
+    if (line[charIndex] < ' ' || line[charIndex] > '~') {
+      return false;
+    }
+  }
+
   if (!getline(lineInput, tour.country, ';') || tour.country.empty()
+    || tour.country.find_first_not_of(' ') == string::npos
     || !getline(lineInput, starsText, ';') || !getline(lineInput, daysText, ';')
     || !getline(lineInput, priceText)) {
     return false;
@@ -59,6 +66,9 @@ bool readTours(string fileName, vector<Tour>& tours, string& error) {
 
   while (getline(input, line)) {
     ++lineNumber;
+    if (!line.empty() && line.back() == '\r') {
+      line.pop_back();
+    }
     if (lineNumber > maxRecords || !parseTour(line, tour)) {
       error = "ERROR line " + to_string(lineNumber);
       return false;
@@ -67,7 +77,7 @@ bool readTours(string fileName, vector<Tour>& tours, string& error) {
   }
 
   if (input.bad() || !input.eof()) {
-    error = "ERROR: read failed";
+    error = "ERROR read";
     return false;
   }
 
@@ -153,7 +163,7 @@ int main() {
   report = buildReport(tours, country);
 
   if (!writeReport(outputName, report)) {
-    cout << "ERROR: cannot write report\n";
+    cout << "ERROR write\n";
     return 1;
   }
   cout << report;
